@@ -408,11 +408,20 @@ export function StickyNoteWidget({
     const before = draft.slice(0, start);
     const selected = draft.slice(start, end);
     const after = draft.slice(end);
-    const next = `${before}${marker}${selected}${marker}${after}`;
+    // Selecting a whole line (e.g. triple-click on a heading) includes the
+    // trailing newline in the browser's selection. Keep that newline outside
+    // the markers so the closing marker lands right after the last visible
+    // character instead of on the next line.
+    const trimmedSelected = selected.replace(/\n+$/, "");
+    const trailingNewlines = selected.slice(trimmedSelected.length);
+    const next = `${before}${marker}${trimmedSelected}${marker}${trailingNewlines}${after}`;
     handleDraftChange(next);
     requestAnimationFrame(() => {
       textarea.focus();
-      textarea.setSelectionRange(start + marker.length, end + marker.length);
+      textarea.setSelectionRange(
+        start + marker.length,
+        start + marker.length + trimmedSelected.length,
+      );
     });
   };
 

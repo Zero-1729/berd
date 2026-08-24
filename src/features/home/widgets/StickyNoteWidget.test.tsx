@@ -181,6 +181,19 @@ describe("StickyNoteWidget", () => {
     expect(editor).toHaveValue("***Old*** note");
   });
 
+  it("closes the marker after the last character, not after a trailing newline", () => {
+    render(<StickyNoteWidget {...baseProps} />);
+
+    const editor = getEditor();
+    fireEvent.change(editor, { target: { value: "Heading\nBody text" } });
+
+    // Selecting a whole line (e.g. via triple-click) includes the line's
+    // trailing newline in the browser selection range.
+    editor.setSelectionRange(0, 8);
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Bold" }));
+    expect(editor).toHaveValue("**Heading**\nBody text");
+  });
+
   it("renders edit decorations without parsing note text as HTML", () => {
     const { container } = render(<StickyNoteWidget {...baseProps} />);
     const payload =
